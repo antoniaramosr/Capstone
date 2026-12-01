@@ -640,3 +640,9 @@ td .desc-btn{display:inline-block;padding:0;min-height:0;margin-top:4px;text-ali
   tr.row.atender:hover{background:#FBE9B0}
   table tr{overflow:hidden}
 }
+
+/* Números juntos: con cifras de ancho fijo el "11" se veía como "1 1" */
+.resumen b,.kpis b,.sv-big,.sv-cols b,.statnum,.calif-big b,.chip-btn,.tab,.cal-n,.pcell b{font-variant-numeric:proportional-nums;font-feature-settings:"tnum" 0,"pnum" 1}
+.resumen b,.kpis b,.sv-big{letter-spacing:-.04em}
+/* En Mac/iPhone la fuente del sistema (San Francisco) trae cifras proporcionales: "11" sale junto */
+.resumen b,.kpis b,.sv-big,.calif-big b{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,system-ui,sans-serif;letter-spacing:-.045em}
