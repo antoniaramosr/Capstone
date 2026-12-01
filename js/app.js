@@ -896,7 +896,7 @@ function vDashboard() {
     <div class="card"><div class="est-grid"><div class="kpi flat"><b>${est.length}</b><span>estudiantes hoy · nota promedio ${num1(notaProm(est))} (de 1 a 7, la pone la o el tutor)</span></div>
       <div>${barras(estTipo, mx(estTipo), false)}</div></div>
       ${estUni.length ? `<div class="table-wrap"><table><thead><tr><th>Universidad o institución</th><th>Estudiantes</th><th>Nota promedio</th></tr></thead><tbody>${estUni.map(r => `<tr><td class="t">${esc(contraparte(r.id).nombre)}</td><td>${r.n}</td><td>${r.p == null ? '<span class="muted">Sin evaluar</span>' : num1(r.p)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted small">No hay estudiantes con este filtro.</p>`}
-      <p class="card-title" style="margin-top:34px">Feedback de instituciones (respondido en el link)</p><p class="small">${resp.length ? `${resp.length} ${resp.length === 1 ? "cuestionario respondido" : "cuestionarios respondidos"}; las instituciones nos califican con <b>${num1(resp.reduce((s, q) => s + (+q.respuestas[0] || 0), 0) / resp.length)} de 5</b>.` : "Aún no hay cuestionarios respondidos."}</p></div>`, true)}
+      <p class="card-title sep" style="--sep:34px">Feedback de instituciones (respondido en el link)</p><p class="small">${resp.length ? `${resp.length} ${resp.length === 1 ? "cuestionario respondido" : "cuestionarios respondidos"}; las instituciones nos califican con <b>${num1(resp.reduce((s, q) => s + (+q.respuestas[0] || 0), 0) / resp.length)} de 5</b>.` : "Aún no hay cuestionarios respondidos."}</p></div>`, true)}
   ${detalleHTML}`;
 }
 
@@ -1036,7 +1036,7 @@ function renderAsistente() {
       <div class="form-actions"><button class="btn-outline sm" id="asSug" ${asis.cargando ? "disabled" : ""}>${asis.cargando ? "Pensando…" : "Sugerir con el asistente"}</button></div>
       <div class="inline-form"><input class="input" id="asPreg" placeholder="Escribe otra pregunta"><button class="btn-outline" id="asAddP">Agregar</button></div>
       ${asis.error ? `<div class="err show">${esc(asis.error)}</div>` : ""}
-      <p class="card-title" style="margin-top:16px">Vista previa del correo</p><textarea class="input" id="asPrev" rows="10" readonly>${esc(textoCuestionario(v, preguntas))}</textarea>
+      <p class="card-title sep" style="--sep:16px">Vista previa del correo</p><textarea class="input" id="asPrev" rows="10" readonly>${esc(textoCuestionario(v, preguntas))}</textarea>
       <div class="form-actions"><button class="btn-accent" id="asLink">Crear link y copiarlo</button><button class="btn-outline" id="asEnviar">Crear y abrir en Outlook</button><button class="btn-outline" id="asCopiar">Copiar texto del correo</button></div>
       <p class="help">El link se copia solo: pégalo en Outlook, Teams o WhatsApp. La página no envía nada por ti; queda como "preparado" hasta que confirmes que lo mandaste.</p>`;
   }

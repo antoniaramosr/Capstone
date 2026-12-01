@@ -293,7 +293,7 @@ main .card + .card{animation-delay:.33s}
 .sv-bub{box-shadow:0 3px 8px rgba(0,72,90,.12)}
 /* Nombres de las columnas de calificación: que se lean completos */
 .sv-cols em{display:block;height:auto;min-height:4.8em;overflow:visible;-webkit-line-clamp:unset;font-size:12px;line-height:1.2;hyphens:auto;overflow-wrap:break-word}
-.sv-cols{height:300px}
+.sv-cols{height:290px}
 
 /* ===== Tarjetas de resumen de Mis vínculos (16 nov): 3 tarjetas, la primera con el desglose en curso / terminados ===== */
 .resumen.resumen-3{grid-template-columns:1.5fr 1fr 1fr}
@@ -624,3 +624,19 @@ main:focus{outline:none}
 /* "Descartar o terminar": enlace chico, alineado a la izquierda y en una sola línea */
 td .desc-btn{display:inline-block;padding:0;min-height:0;margin-top:4px;text-align:left;white-space:nowrap;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 @media (max-width:760px){td .desc-btn{min-height:32px;padding:6px 0}}
+
+/* Títulos de tarjeta con separación arriba (el margen del título es !important) */
+.card-title.sep{margin-top:var(--sep,24px)!important}
+/* Gráfico de columnas: el nombre del tipo y el "N calif." no se pisan */
+.sv-cols{height:290px}
+.sv-cols em{min-height:5.6em}
+.sv-cols small{margin-top:6px;min-height:2.4em;display:block}
+/* Contenido siguiente al encabezado: un poco de aire */
+.hero + .chips,.hero + .filters,.hero + div > .chips:first-child{margin-top:8px}
+/* Móvil: la fila de la tabla es una sola tarjeta con su color de fondo (sin recuadro amarillo interno) */
+@media (max-width:760px){
+  tr.row.atender{background:#FDF3D3}
+  tr.row.atender td,tr.row.atender:hover td{background:transparent}
+  tr.row.atender:hover{background:#FBE9B0}
+  table tr{overflow:hidden}
+}
