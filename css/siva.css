@@ -612,3 +612,12 @@ main:focus{outline:none}
 /* Qué es la IA */
 .ai-que{background:#EEF7F8;border:1px solid #CFE6EA;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:15px;line-height:1.45}
 .ai-que b{display:block;color:var(--brand);margin-bottom:2px}
+
+/* Botón Añadir del encabezado: claro sobre el fondo teal para que se note */
+.top .btn-accent{background:#fff;color:var(--brand);box-shadow:0 4px 14px rgba(0,40,50,.28);font-weight:800}
+.top .btn-accent:hover{background:#E6F4F6;color:var(--brand)}
+.top .btn-accent .caret{border-color:var(--brand)}
+.top .btn-accent:focus-visible{outline:3px solid #F2A516;outline-offset:2px}
+.filtros-det{padding:0 16px}
+.filtros-det[open]{padding-bottom:14px}
+.filtros-det .etapas-ley{margin-top:12px}

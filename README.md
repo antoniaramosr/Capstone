@@ -6,7 +6,7 @@ Esta rama es la versión limpia del prototipo. Borramos los datos de ejemplo que
 
 Abre este link en Safari o Chrome (no hace falta instalar nada):
 
-**https://raw.githack.com/antoniaramosr/Capstone/nuevo/index.html#/reiniciar**
+**https://antoniaramosr.github.io/Capstone/#/reiniciar**
 
 El `#/reiniciar` del final carga los datos de partida desde cero. Úsalo la primera vez y cada vez que cambien los datos, porque la página guarda lo que haces en el navegador. Si acabas de subir cambios y no los ves, espera unos minutos y recarga con Cmd+Shift+R, o prueba en una ventana privada.
 
