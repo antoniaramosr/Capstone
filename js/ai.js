@@ -196,7 +196,9 @@ function demoPlantilla(texto) {
 function demoPreguntas(v) {
   const p = [];
   const pend = v.hitos.find(h => !h.ok);
-  if (pend) p.push(`¿Cómo ve el avance en "${pend.t}"? ¿Hay algo que lo esté frenando?`);
+  const sk = saludDe(v).k;
+  if (sk === "rojo" || sk === "amarillo") p.push("Hace tiempo que no hablamos: ¿el vínculo sigue en pie y quién es la mejor persona para retomarlo?");
+  else if (pend) p.push(`¿Cómo ve el avance en "${pend.t}"? ¿Hay algo que lo esté frenando?`);
   if (v.tipo === "char" || v.tipo === "mto") p.push("¿Qué temas le gustaría que Antofagasta Minerals aborde en la próxima actividad?");
   if (v.tipo === "acad" || v.tipo === "tal") p.push("¿Cómo evalúa el acompañamiento de Antofagasta Minerals a los estudiantes?");
   p.push("¿Qué otra área o unidad de su institución podría beneficiarse de trabajar con Antofagasta Minerals?");
@@ -253,7 +255,7 @@ function demoPregunta(pregunta, vid) {
   const mejor = [...todos].sort((x, y) => sc(y) - sc(x))[0];
   if (tiene("como va", "como esta", "estado de", "que pasa con", "cuentame") && (vid || (mejor && sc(mejor) > 0.5))) {
     const v = (mejor && sc(mejor) > 0.5) ? mejor : vinculo(vid), s = saludDe(v), pend = v.hitos.filter(h => !h.ok).map(h => h.t);
-    return `**${v.nombre}** (${contraparte(v.contraparte).corto}) está en ${CONFIG.etapas[v.etapa]}, con ${progreso(v)} % de avance.\n- Salud: ${s.k === "verde" ? "al día" : s.k === "amarillo" ? "por reactivar" : s.k === "rojo" ? "sin contacto hace mucho" : "terminado"}. ${s.motivo}\n- ${v.calif ? "Calificación del área: " + num1(v.calif) + " de 5." : "Todavía sin calificar."}\n- ${pend.length ? "Falta: " + pend.slice(0, 3).join(", ") + (pend.length > 3 ? " y " + (pend.length - 3) + " más" : "") + "." : "Todas las tareas del plan están hechas."}\n- Lo lleva ${v.responsable || "alguien sin definir"}.`;
+    return `**${v.nombre}** (${contraparte(v.contraparte).corto}) está en ${CONFIG.etapas[v.etapa]}, con ${progreso(v)} % de avance.\n- Salud: ${s.k === "verde" ? "al día" : s.k === "amarillo" ? "por reactivar" : s.k === "rojo" ? "sin contacto hace mucho" : "terminado"}. ${s.motivo}\n- ${v.calif ? "Calificación del área: " + num1(v.calif) + " de 5." : "Todavía sin calificar."}\n- ${v.etapa < 3 ? "Siguiente paso: " + siguientePaso(v) + "\n- " : ""}${pend.length ? "Falta: " + pend.slice(0, 3).join(", ") + (pend.length > 3 ? " y " + (pend.length - 3) + " más" : "") + "." : "Todas las tareas del plan están hechas."}\n- Lo lleva ${v.responsable || "alguien sin definir"}.`;
   }
   // 4) Conteos
   const alcance = tiene("todos", "en total", "en siva", "toda la") ? todos : mios;

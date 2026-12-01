@@ -116,7 +116,7 @@ function sivaTutPasos() {
     { sel: "#tablaMis", t: "Los vínculos abiertos", x: "La columna Estado te avisa con cuáles conviene retomar el contacto. Haz clic en una fila para abrir su ficha." },
     { sel: "#btnAdd", t: "Registrar algo nuevo", x: "Con Añadir creas un vínculo, una charla, un convenio o una convocatoria para estudiantes." },
     { sel: "#btnBell", t: "Avisos en la campanita", x: "Aquí llegan los avisos: contactos sin respuesta, calificaciones pendientes o vínculos que te traspasaron." },
-    { sel: "#fab", t: "Asistente SIVA", x: "Pregúntale por tus vínculos, o pásale las notas de una reunión y él propone cómo actualizar la ficha. Tú apruebas cada cambio." },
+    { sel: "#fab", t: "Asistente SIVA", x: "Es una IA que te ahorra escribir: responde preguntas sobre tus vínculos, ordena las notas o el dictado de una reunión y propone cómo actualizar la ficha. Tú apruebas cada cambio; nada se guarda solo." },
     { sel: ".nav-item[data-k=dashboard]", t: "Estadísticas", x: "Cómo van los vínculos, qué metas aportan y si SIVA te está ahorrando tiempo." },
     { sel: ".nav-item[data-k=calendario]", t: "Calendario", x: "Reuniones, cierres de convocatorias y fechas clave en un mismo lugar." },
     { sel: "#fabGuia", t: "Puedes volver a verla", x: "Con este botón «?», abajo a la derecha, repites esta guía cuando quieras, desde cualquier página. En Ayuda están además las palabras que usamos." }
@@ -174,7 +174,7 @@ function verGuia() {
 }
 
 /* ============================ Logos de instituciones ============================ */
-const LOGO_COLS = ["#00778B", "#D22630", "#4FB3BF", "#B87A00", "#00485A", "#5B7F2A", "#7A4E9E", "#B04A6B"];
+const LOGO_COLS = ["#00778B", "#2A6F97", "#4FB3BF", "#B87A00", "#00485A", "#5B7F2A", "#7A4E9E", "#B04A6B"];
 const LOGO_SIGLAS = { uch: "UCh", uls: "ULS", ua: "UA", puc: "PUC", pucv: "PUCV", ceduc: "CEDUC", fch: "FCh", cm: "CM" };
 function logoSigla(c) {
   if (LOGO_SIGLAS[c.id]) return LOGO_SIGLAS[c.id];
@@ -230,7 +230,7 @@ document.addEventListener("click", e => {
 });
 
 /* ============================ Calendario ============================ */
-const CAL_TIPOS = { reunion: { n: "Reuniones", c: "#00778B" }, cierre: { n: "Cierre de convocatoria", c: "#D22630" }, inicio: { n: "Inicio de vínculo", c: "#4FB3BF" }, termino: { n: "Término de vínculo", c: "#EAAA00" }, cuest: { n: "Cuestionarios enviados", c: "#7C3F99" } };
+const CAL_TIPOS = { reunion: { n: "Reuniones", c: "#00778B" }, cierre: { n: "Cierre de convocatoria", c: "#E8960F" }, inicio: { n: "Inicio de vínculo", c: "#4FB3BF" }, termino: { n: "Término de vínculo", c: "#9AA7AB" }, cuest: { n: "Cuestionarios enviados", c: "#7C3F99" } };
 const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 let cal = { y: null, m: null, off: {} };
 function calEventos() {
@@ -261,8 +261,9 @@ function vCalendario() {
   const mesTxt = MESES[cal.m] + " " + cal.y;
   return hero("Calendario", "Reuniones, cierres de convocatorias y fechas clave de tus vínculos en un solo lugar.") + `<div class="grid-main cal-grid"><div>
     <div class="card cal-card"><div class="cal-top"><div class="cal-nav"><button type="button" class="cal-b" data-cal="-1" aria-label="Mes anterior">‹</button><h2 class="cal-mes" aria-live="polite">${mesTxt}</h2><button type="button" class="cal-b" data-cal="1" aria-label="Mes siguiente">›</button></div><button type="button" class="btn-outline sm" data-cal="0">Hoy</button></div>
-      <div class="cal-leg">${Object.entries(CAL_TIPOS).map(([k, t]) => `<button type="button" class="cal-chip ${cal.off[k] ? "off" : ""}" data-cal-tipo="${k}" style="--c:${t.c}" aria-pressed="${!cal.off[k]}" title="${cal.off[k] ? "Mostrar" : "Ocultar"} este tipo de eventos"><i></i>${t.n} (${todos.filter(e => e.t === k).length})</button>`).join("")}<span class="cal-sel"><button type="button" class="cal-chip todo" id="calTodo">Todos</button><button type="button" class="cal-chip todo" id="calNada">Ninguno</button></span></div>
-      <p class="cal-ayuda">Marca los tipos de evento que quieres ver. Los eventos no se borran, solo se esconden.</p>
+      <div class="cal-barra"><details class="cal-filtro" id="calFiltro" ${cal.abierto ? "open" : ""}><summary>Tipos de evento <span class="cal-n-tipos">${Object.keys(CAL_TIPOS).filter(k => !cal.off[k]).length} de ${Object.keys(CAL_TIPOS).length}</span><span class="cal-pts">${Object.entries(CAL_TIPOS).map(([k, t]) => `<i style="--c:${t.c}" class="${cal.off[k] ? "off" : ""}"></i>`).join("")}</span></summary>
+        <div class="cal-opts">${Object.entries(CAL_TIPOS).map(([k, t]) => `<label class="cal-op" style="--c:${t.c}"><input type="checkbox" data-cal-tipo="${k}" ${cal.off[k] ? "" : "checked"}><i></i>${t.n} <small>(${todos.filter(e => e.t === k).length})</small></label>`).join("")}<span class="cal-sel"><button type="button" class="cal-chip todo" id="calTodo">Todos</button><button type="button" class="cal-chip todo" id="calNada">Ninguno</button></span></div></details>
+        <span class="cal-llevar"><button type="button" class="btn-outline sm" id="calIcs" title="Descarga un archivo .ics que abren Google Calendar, Outlook y Apple Calendar">Llevar a mi calendario</button><button type="button" class="btn-outline sm" id="calPrint">Imprimir</button></span></div>
       <div class="cal-sem"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
       <div class="cal-g">${celdas}</div></div></div>
     <aside class="stack"><div class="card"><p class="card-title">Próximos 30 días</p>${prox.length ? prox.map(e => `<a class="cal-prox" href="${e.ir}" style="--c:${CAL_TIPOS[e.t].c}"><span class="cal-f"><b>${+e.f.slice(8)}</b>${["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][+e.f.slice(5, 7) - 1]}</span><span class="cal-t"><b>${esc(e.txt)}</b><small>${CAL_TIPOS[e.t].n} · ${e.cp ? logoInst(e.cp, "xs") : ""}${esc(e.sub)}</small></span></a>`).join("") : `<p class="muted small">No hay fechas en los próximos 30 días.</p>`}</div></aside></div>`;
@@ -274,7 +275,10 @@ function sivaWireCalendario() {
   });
   const ct = $("#calTodo"); if (ct) ct.onclick = () => { cal.off = {}; render(); };
   const cn = $("#calNada"); if (cn) cn.onclick = () => { cal.off = Object.fromEntries(Object.keys(CAL_TIPOS).map(k => [k, true])); render(); };
-  $$("[data-cal-tipo]").forEach(b => b.onclick = () => { cal.off[b.dataset.calTipo] = !cal.off[b.dataset.calTipo]; render(); });
+  $$("[data-cal-tipo]").forEach(b => b.onchange = () => { cal.off[b.dataset.calTipo] = !b.checked; cal.abierto = true; render(); });
+  const cf = $("#calFiltro"); if (cf) cf.ontoggle = () => { cal.abierto = cf.open; };
+  const ci = $("#calIcs"); if (ci) ci.onclick = () => descargarCalendario(calEventos().filter(e => !cal.off[e.t]));
+  const cp = $("#calPrint"); if (cp) cp.onclick = () => window.print();
 }
 
 /* ============================ Después de dibujar ============================ */
@@ -382,13 +386,13 @@ function sivaTimelineHTML(d) {
     <div class="sv-hoy" style="left:${hoyP}%"><span>Hoy</span></div>
     ${items.map(i => { const top = nivTop[i.l]; return `<a class="sv-hang" href="${i.href}" style="left:${i.p}%;--c:${i.c};top:48px;height:${top - 48 + i.s}px"><span class="sv-bub" style="--d:${i.s}px;top:${top - 48}px"><b>${sivaDur(i.dias).n}</b><small>${sivaDur(i.dias).u}</small></span><span class="sv-txt" style="top:${top - 48 + i.s + 6}px"><strong>${i.cp ? logoInst(i.cp, "xs") : ""}${esc(i.t)}</strong>${esc(i.x)}</span></a>`; }).join("")}
   </div></div>
-  <p class="help sv-tl-ley">Cada círculo es algo que requiere tu atención. El número es el tiempo sin movimiento (rojo y amarillo) o lo que falta para el cierre. Toca un círculo para abrirlo.</p>`;
+  <p class="help sv-tl-ley"><b>Para qué sirve:</b> ordena en el tiempo lo que requiere tu atención. La línea «Hoy» separa lo que ya pasó de lo que viene. Cada círculo es un vínculo o una convocatoria; el número es el tiempo sin movimiento (rojo y amarillo) o lo que falta para su cierre (turquesa). Toca un círculo para abrir su ficha.</p>`;
 }
 
 // ¿Ayudó a cumplir las metas?: cifra, barra apilada y personas.
 function sivaMetasHTML(si, par, no) {
   const tot = si + par + no; if (!tot) return `<p class="muted small">Sin datos con este filtro.</p>`;
-  const cols = [SIVA_SI, SIVA_PAR, SIVA_NO], cn = [si, par, no], nm = ["Sí", "Parcialmente", "No"];
+  const cols = [SIVA_SI, SIVA_PAR, "#9AA7AB"], cn = [si, par, no], nm = ["Sí", "Parcialmente", "No"];
   const persona = c => `<svg viewBox="0 0 100 130" aria-hidden="true"><ellipse cx="50" cy="117" rx="47" ry="11" fill="none" stroke="${c}" stroke-width="5"/><path d="M19 73 A31 31 0 0 1 81 73 L81 100 Q81 108 73 108 L27 108 Q19 108 19 100 Z" fill="${c}"/><circle cx="50" cy="20" r="18" fill="${c}"/></svg>`;
   const gente = tot <= 30 ? `<div class="sv-gente">${cn.map((c, i) => Array.from({ length: c }, () => persona(cols[i])).join("")).join("")}</div>` : "";
   return `<div class="sv-metas"><div><span class="sv-big" style="color:${SIVA_SI}">${Math.round(si / tot * 100)}%</span> <span class="muted">cumplió las metas</span></div>
@@ -399,6 +403,6 @@ function sivaMetasHTML(si, par, no) {
 
 // Calificación por tipo: columnas con colores por nota.
 function sivaColumnasNota(rows) {
-  const col = v => v >= 4 ? SIVA_SI : v >= 3.5 ? SIVA_PAR : SIVA_NO;
+  const col = v => v >= 4 ? SIVA_SI : v >= 3.5 ? SIVA_PAR : "#9AA7AB";
   return `<div class="sv-cols">${rows.map(r => { const c = r.p ? col(r.p) : "#C5D3D7"; return `<div title="${esc(r.n)}${r.s ? " · " + esc(r.s) : ""}"><b>${r.p ? num1(r.p) : "–"}</b><span style="height:${r.p ? Math.max(8, r.p / 5 * 100) : 6}%;background:linear-gradient(${c},color-mix(in srgb,${c} 55%,#fff))"></span><em>${esc(r.n)}</em><small>${r.s || ""}</small></div>`; }).join("")}</div>`;
 }

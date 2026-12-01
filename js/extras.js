@@ -206,10 +206,18 @@ function wireCorreoAceptados(id) {
   $("#ceEnviar").onclick = () => {
     const dest = pendientesAceptados(c); if (!dest.length) return;
     if (!e.fecha) { $("#ceFecha").classList.add("bad"); $("#ceFecha").focus(); toast("Elige la fecha de inicio antes de enviar."); return; }
-    const u = contactoDe(c, e.contacto);
-    abrirOutlookWeb(u.correo, asuntoAceptados(c), textoAceptados(c, e, ""), dest.map(p => p.correo).join(";"));
-    dest.forEach(p => { p.avisado = "Aceptado"; });
-    c.fechaInicio = e.fecha; guardar(); render();
-    toast(`Se abrió Outlook con ${dest.length} ${dest.length === 1 ? "destinatario" : "destinatarios"} en copia oculta. Revisa y envía; quedaron como «Avisado».`);
+    const u = contactoDe(c, e.contacto), n = dest.length;
+    const quienes = dest.slice(0, 8).map(p => `<li>${esc(p.nombre)} <small>${esc(p.universidad || "")}</small></li>`).join("") + (n > 8 ? `<li>y ${n - 8} más</li>` : "");
+    dlgSiva({
+      titulo: `¿Enviar el correo a ${n} ${n === 1 ? "persona" : "personas"}?`,
+      cuerpo: `<p>Se abrirá Outlook con el correo de aceptación para <b>${esc(c.titulo)}</b>. Llegará, en copia oculta, a:</p><ul class="dlg-lista">${quienes}</ul><p class="help">Antes de enviarlo puedes revisarlo en Outlook. Quedarán marcados como «Avisado».</p>`,
+      ok: `Sí, abrir Outlook`, cancelar: "Volver",
+      onOk: () => {
+        abrirOutlookWeb(u.correo, asuntoAceptados(c), textoAceptados(c, e, ""), dest.map(p => p.correo).join(";"));
+        dest.forEach(p => { p.avisado = "Aceptado"; });
+        c.fechaInicio = e.fecha; guardar(); render();
+        toast(`Se abrió Outlook con ${n} ${n === 1 ? "destinatario" : "destinatarios"} en copia oculta. Revisa y envía; quedaron como «Avisado».`);
+      }
+    });
   };
 }

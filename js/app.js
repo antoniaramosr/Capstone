@@ -208,10 +208,10 @@ function wireContactPop() {
 function shell(active) {
   const contact = contactShellBits();
   const navs = ME.admin
-    ? [{ k: "areas", t: "Áreas" }, { k: "contrapartes", t: "Instituciones" }, { k: "admin", t: "Configuración" }]
+    ? [{ k: "contrapartes", t: "Instituciones" }, { k: "areas", t: "Áreas" }, { k: "admin", t: "Configuración" }]
     : ME.rol === "jefatura"
     ? [{ k: "dashboard", t: "Estadísticas" }]
-    : [{ k: "mis", t: "Mis vínculos" }, { k: "areas", t: "Áreas" }, { k: "contrapartes", t: "Instituciones" }, { k: "estudiantes", t: "Estudiantes" }, { k: "dashboard", t: "Estadísticas" }, { k: "calendario", t: "Calendario" }];
+    : [{ k: "mis", t: "Mis vínculos" }, { k: "contrapartes", t: "Instituciones" }, { k: "areas", t: "Áreas" }, { k: "estudiantes", t: "Estudiantes" }, { k: "dashboard", t: "Estadísticas" }, { k: "calendario", t: "Calendario" }];
   navs.push({ k: "ayuda", t: "Ayuda" });
   const otros = Object.values(CONFIG.usuarios).filter(u => u.id !== ME.id);
   const bell = sivaBellHTML();
@@ -377,7 +377,7 @@ function filasVinculos(list, opts = {}) {
     const c = contraparte(v.contraparte), comp = completitud(v), pr = progreso(v), sal = saludDe(v);
     const falta = comp.pct < 50 ? `<small class="falta" title="Falta: ${esc(comp.faltan.join(", "))}">Faltan ${comp.faltan.length} datos de la ficha</small>` : "";
     const mail = mailCol && puedeEditar(v) ? `<button type="button" class="link-btn" data-contact-v="${v.id}" data-contact-n="${esc(v.contacto.nombre)}" data-contact-c="${esc(v.contacto.correo)}" title="${esc(v.contacto.nombre ? "Escribirle a " + v.contacto.nombre : "Escribir a la institución")}">Contactar</button>` : "";
-    return `<tr class="row ${sal.k === "rojo" || sal.k === "amarillo" ? "atender" : ""}" data-ficha="${v.id}" tabindex="0"><td><span class="t">${esc(v.nombre)}</span> <span class="anio" title="Año de inicio">${anioDe(v)}</span>${v.gestor && !esDelegado(ME) ? ` <span class="gest-tag" title="Lo gestiona ${esc(v.gestor)}">Gestiona ${esc(v.gestor)}</span>` : ""}<small>${esc(tipo(v.tipo).nombre)} ${compTag(compsDe(v))}${v.inicio ? `<span class="fecha-row">desde ${fechaTxt(v.inicio)}</span>` : ""}</small></td><td><span class="inst-c">${logoInst(c, "sm")}<span>${esc(c.corto)}<small>${esc(v.sede)}</small></span></span></td>${opts.area ? `<td><small style="color:var(--ink)">${esc(nombreArea(v.area))}</small></td>` : ""}<td data-l="Estado">${saludHTML(v)}${sal.dias != null && sal.k !== "cerrado" ? `<small class="salud-d">${sal.dias >= 999 ? "sin movimientos" : "hace " + sal.dias + (sal.dias === 1 ? " día" : " días")}</small>` : ""}<small class="salud-m">${esc(sal.motivo)}</small></td><td>${pill(v.etapa, v.tipo)}</td><td data-l="Avance"><span class="pcell">${barra(pr)}<b>${pr}%</b></span>${falta}</td><td data-l="Calificación">${dots(v.calif)}${v.calif ? ` <span class="muted small">${num1(v.calif)}</span>` : ""}</td>${mailCol ? `<td data-l="Contactar" class="td-mail">${mail}</td>` : ""}</tr>`;
+    return `<tr class="row ${sal.k === "rojo" || sal.k === "amarillo" ? "atender" : ""}" data-ficha="${v.id}" tabindex="0"><td><span class="t">${esc(v.nombre)}</span> <span class="anio" title="Año de inicio">${anioDe(v)}</span>${v.gestor && !esDelegado(ME) ? ` <span class="gest-tag" title="Lo gestiona ${esc(v.gestor)}">Gestiona ${esc(v.gestor)}</span>` : ""}<small>${esc(tipo(v.tipo).nombre)} ${compTag(compsDe(v))}${v.inicio ? `<span class="fecha-row">desde ${fechaTxt(v.inicio)}</span>` : ""}</small></td><td><span class="inst-c">${logoInst(c, "sm")}<span>${esc(c.corto)}<small>${esc(v.sede)}</small></span></span></td>${opts.area ? `<td><small style="color:var(--ink)">${esc(nombreArea(v.area))}</small></td>` : ""}<td data-l="Estado">${saludHTML(v)}${sal.dias != null && sal.k !== "cerrado" ? `<small class="salud-d">${sal.dias >= 999 ? "sin movimientos" : "hace " + sal.dias + (sal.dias === 1 ? " día" : " días")}</small>` : ""}<small class="salud-m">${esc(sal.motivo)}</small>${(sal.k === "amarillo" || sal.k === "rojo") && puedeEditar(v) ? `<button type="button" class="link-btn desc-btn" data-cerrar="${v.id}" title="Cierra este vínculo indicando el motivo">Descartar o terminar</button>` : ""}</td><td>${pill(v.etapa, v.tipo)}</td><td data-l="Avance"><span class="pcell">${barra(pr)}<b>${pr}%</b></span>${falta}</td><td data-l="Calificación">${dots(v.calif)}${v.calif ? ` <span class="muted small">${num1(v.calif)}</span>` : ""}</td>${mailCol ? `<td data-l="Contactar" class="td-mail">${mail}</td>` : ""}</tr>`;
   };
   // De 10 en 10: cada ruta guarda su propia página (la clave empieza con "v#").
   const pg = paginar("v" + location.hash.split("?")[0], list, 10, "tablaMis"), pagina = pg.items;
@@ -435,13 +435,15 @@ function vMis(p) {
     </div></div>`;
   }
   const anios = [...new Set(mios.map(anioDe))].sort().reverse();
+  const nFiltros = [filtro.anio, filtro.salud, filtro.comp, filtro.tipo, filtro.inc, filtro.agrupar].filter(Boolean).length;
   const avVis = av.slice(0, 3), avMas = av.slice(3);
   const avHTML = a => `<button class="aviso ${S.leidos.includes(a.id) ? "read" : ""}" data-aviso="${a.id}" data-ir="${a.ir}"><b>${esc(a.titulo)}</b>${esc(a.texto)}</button>`;
   return head + `<div class="grid-main solo"><div>
-    ${filtro.inc ? `<div class="filtro-activo" role="status"><span>Estás viendo solo ${mios.filter(pendiente).length === 1 ? "el vínculo" : "los <b>" + mios.filter(pendiente).length + "</b> vínculos"} con algo pendiente (fichas con datos por completar o terminados sin calificar).</span><button type="button" class="btn-outline sm" id="quitaInc">Ver todos</button></div>` : ""}
+    ${filtro.inc ? `<div class="filtro-activo" role="status"><span>Estás viendo solo ${mios.filter(pendiente).length === 1 ? "el vínculo" : "los <b>" + mios.filter(pendiente).length + "</b> vínculos"} con algo pendiente (fichas con datos por completar o terminados sin calificar).</span><button type="button" class="btn-outline sm" id="quitaInc">Ver todos</button></div>${pendientesListaHTML(mios.filter(pendiente))}` : ""}
     <div class="filters">
       <div class="chips">${["Todos", ...CONFIG.etapas].map((t, i) => `<button class="chip-btn ${filtro.etapa === i - 1 && !(i === 0 && filtro.inc) ? "on" : ""}" data-etapa-f="${i - 1}" ${i ? `title="${esc(CONFIG.etapasAyuda[i - 1])}"` : ""}>${t} (${i ? mios.filter(v => v.etapa === i - 1).length : mios.length})</button>`).join("")}</div>
-      <div class="frow"><input class="input sm" id="fq" placeholder="Buscar vínculo o institución" value="${esc(filtro.q)}" aria-label="Buscar">
+      <div class="frow frow-q"><input class="input sm" id="fq" placeholder="Buscar vínculo o institución" value="${esc(filtro.q)}" aria-label="Buscar"></div>
+      <details class="filtros-det" id="filtrosDet" ${filtro.abierto || nFiltros ? "open" : ""}><summary>Más filtros y orden${nFiltros ? ` <span class="n-fil">${nFiltros} ${nFiltros === 1 ? "activo" : "activos"}</span>` : ""}</summary><div class="frow">
       <select class="input sm" id="fo" aria-label="Ordenar">${Object.entries(ORDENES).map(([k, t]) => `<option value="${k}" ${filtro.orden === k ? "selected" : ""}>Ordenar: ${t}</option>`).join("")}</select>
       <select class="input sm" id="fa" aria-label="Año de inicio"><option value="">Todos los años</option>${anios.map(a => `<option ${filtro.anio === a ? "selected" : ""}>${a}</option>`).join("")}</select>
       <select class="input sm" id="fs" aria-label="Estado del vínculo"><option value="">Todos los estados</option>${[["verde", "Al día"], ["amarillo", "Por reactivar"], ["rojo", "Sin contacto"], ["cerrado", "Terminado"]].map(([k, t]) => `<option value="${k}" ${filtro.salud === k ? "selected" : ""}>${t} (${mios.filter(v => saludDe(v).k === k).length})</option>`).join("")}</select>
@@ -449,7 +451,7 @@ function vMis(p) {
       <select class="input sm" id="ft" aria-label="Tipo de vínculo"><option value="">Todos los tipos</option>${S.tipos.map(t => `<option value="${t.id}" ${filtro.tipo === t.id ? "selected" : ""}>${esc(t.nombre)}</option>`).join("")}</select>
       <label class="chk"><input type="checkbox" id="fag" ${filtro.agrupar ? "checked" : ""}> Agrupar por año</label>
       <label class="chk"><input type="checkbox" id="finc" ${filtro.inc ? "checked" : ""}> Solo con algo pendiente</label></div>
-      <p class="etapas-ley">${CONFIG.etapas.map((e, i) => `<span><b>${e}:</b> ${esc(CONFIG.etapasAyuda[i].toLowerCase())}</span>`).join("")}</p>
+      <p class="etapas-ley">${CONFIG.etapas.map((e, i) => `<span><b>${e}:</b> ${esc(CONFIG.etapasAyuda[i].toLowerCase())}</span>`).join("")}</p></details>
     </div>
     <div class="card" id="tablaMis">${puedeCrear() ? `<div class="tabla-acts"><span class="muted small">Historial completo: en curso y terminados. Haz clic en una fila para abrir su ficha.</span><button type="button" class="btn-accent sm" data-abrir-add aria-haspopup="true">+ Añadir vínculo</button></div>` : ""}<div id="tablaMisCuerpo">${filasVinculos(listaFiltrada(), opcionesTabla())}</div></div>
   </div></div>`;
@@ -538,11 +540,12 @@ function vFicha(id) {
     <div><div class="stepper">${CONFIG.etapas.map((e, i) => `${i ? '<i class="bar"></i>' : ""}<button class="step ${i === v.etapa ? "cur" : i < v.etapa ? "done" : ""}" data-etapa="${i}" ${ed ? "" : "disabled"} title="${esc(e + ": " + etapaAyuda(i, v.tipo))}"><span>${i < v.etapa ? "✓" : i + 1}</span>${e}</button>`).join("")}</div>
     <p class="etapa-ayuda">${CONFIG.etapas[v.etapa]}: ${esc(etapaAyuda(v.etapa, v.tipo).toLowerCase())}</p></div></div>
   ${v.traspaso && !v.traspaso.leido ? hojaTraspasoHTML(v, true) : ""}
+  ${cierreTxtHTML(v)}${pendientesBannerHTML(v, ed)}
   ${ed ? "" : `<div class="banner">Este vínculo lo edita ${esc(nombreArea(v.area))}. Puedes verlo completo; si necesitas cambiar algo, escríbele a ${esc(v.responsable || "esa área")}.</div>`}
   <div class="statbar">
     <div><span class="lbl">Avance del plan de trabajo</span><span class="pcell">${barra(pr)}<b>${pr}%</b></span><span class="faltan">${hechos} de ${v.hitos.length} tareas hechas</span></div>
     ${comp.faltan.length ? `<div><span class="lbl">Datos por completar</span><span class="faltan" style="margin-top:0">${comp.faltan.join(", ")}</span></div>` : `<div><span class="lbl">Ficha</span><span class="faltan" style="margin-top:0">Todos los datos importantes están completos</span></div>`}
-    <div class="actions">${ed ? `<button class="btn-outline" onclick="location.hash='#/editar/${v.id}'">${esDelegado(ME) ? "Editar" : "Editar o eliminar"}</button><button class="btn-outline" id="notaBtn">Agregar nota</button><button class="btn-outline" onclick="abrirAsistente(${v.id},'reunion')">Actualizar con IA</button><button class="btn-outline" onclick="abrirAsistente(${v.id},'cuestionario')">Pedir feedback</button>${evalVisible ? "" : `<button class="btn-outline" onclick="abrirEvaluacion(${v.id})">Evaluar vínculo</button>`}${esDelegado(ME) ? "" : `<button class="btn-outline" onclick="abrirGestion(${v.id})">Asignar gestor/a</button><button class="btn-outline" onclick="abrirTraspaso(${v.id})">Cambiar encargado/a</button>`}` : ""}<button class="btn-outline" id="dlReadme">Descargar ficha</button></div>
+    <div class="actions">${ed ? `<button class="btn-outline" onclick="location.hash='#/editar/${v.id}'">${esDelegado(ME) ? "Editar" : "Editar o eliminar"}</button><button class="btn-outline" id="notaBtn">Agregar nota</button><button class="btn-outline" onclick="abrirAsistente(${v.id},'reunion')" title="La IA ordena tus notas o el dictado de una reunión y propone cambios en la ficha. Tú apruebas cada uno.">Actualizar con IA</button><button class="btn-outline" onclick="abrirAsistente(${v.id},'cuestionario')">Pedir feedback</button>${evalVisible ? "" : `<button class="btn-outline" onclick="abrirEvaluacion(${v.id})">Evaluar vínculo</button>`}${esDelegado(ME) ? "" : `<button class="btn-outline" onclick="abrirGestion(${v.id})">Asignar gestor/a</button><button class="btn-outline" onclick="abrirTraspaso(${v.id})">Cambiar encargado/a</button>`}` : ""}<button class="btn-outline" id="dlReadme">Descargar ficha</button></div>
   </div>
   <nav class="ficha-nav" aria-label="Secciones de la ficha"><button type="button" data-scroll="f-vinculo">El vínculo</button><button type="button" data-scroll="f-personas">Personas</button><button type="button" data-scroll="f-seg">Seguimiento</button>${evalVisible ? `<button type="button" data-scroll="f-eval">Evaluación</button>` : ""}<span class="ficha-nav-r"><button type="button" class="link-btn" data-fsec-todo="1">Abrir todo</button><button type="button" class="link-btn" data-fsec-todo="0">Plegar todo</button></span></nav>
   <details class="f-sec" id="f-vinculo" ${fAb("f-vinculo")}><summary class="f-h"><span>1</span><div>El vínculo<small>Qué se busca lograr y cómo va el trabajo</small></div><i class="chev" aria-hidden="true"></i></summary><div class="f-body">
@@ -554,10 +557,7 @@ function vFicha(id) {
       ${kv("Financiamiento", fin.tipo === "No definido" ? "" : fin.tipo + (fin.fuente ? " (" + fin.fuente + ")" : "") + (fin.monto ? ". Monto aproximado: " + fin.monto : ""))}
       ${kv("Fechas", v.inicio ? fechaTxt(v.inicio) + (v.termino ? " al " + fechaTxt(v.termino) : ", sin fecha de término") : "")}
       ${kv("Comentarios adicionales", v.comentarios)}</dl></div>
-          <div class="card plan"><div class="head-row"><p class="card-title" style="margin:0">Plan de trabajo</p><span class="pcell">${barra(pr)}<b>${hechos} de ${v.hitos.length}</b></span></div>
-      <p class="help" style="margin:4px 0 6px">Marca las tareas a medida que se cumplen: el avance se calcula solo.</p>
-      ${v.hitos.map((h, i) => `<label class="hito ${h.ok ? "ok" : ""}"><input type="checkbox" data-hito="${i}" ${h.ok ? "checked" : ""} ${ed ? "" : "disabled"}><span>${esc(h.t)}</span></label>`).join("") || `<p class="muted small">Sin tareas.</p>`}
-      ${ed ? `<div class="inline-form"><input class="input" id="nuevoHito" placeholder="Agregar una tarea" aria-label="Nueva tarea"><button class="btn-outline" id="addHito">Agregar</button></div>` : ""}</div>
+    ${planCardHTML(v, ed)}
     </div>
   </div></details>
   <details class="f-sec" id="f-personas" ${fAb("f-personas")}><summary class="f-h"><span>2</span><div>Personas<small>Quién está de cada lado: la institución y Antofagasta Minerals</small></div><i class="chev" aria-hidden="true"></i></summary><div class="f-body">
@@ -578,6 +578,7 @@ function vFicha(id) {
   </div></details>
   <details class="f-sec" id="f-seg" ${fAb("f-seg")}><summary class="f-h"><span>3</span><div>Seguimiento<small>Reuniones, respuestas de la institución y cambios</small></div><i class="chev" aria-hidden="true"></i></summary><div class="f-body">
     <div class="stack">
+    ${guiaSeguimientoHTML(v, ed)}
     ${fold("Reuniones y notas", v.reuniones.length, `${ed ? `<div class="fold-acts"><button class="link-btn" id="notaAbrir">+ Agregar nota</button><button class="link-btn" onclick="abrirAsistente(${v.id},'reunion')">+ Agregar reunión</button></div>` : ""}${ed && notaAbierta === v.id ? `<div class="tp-form" id="notaForm"><label class="f" for="notaTxt">Nota</label><textarea class="input" id="notaTxt" rows="3" placeholder="Ej.: Llamé al contacto, quedó de responder el lunes"></textarea><p class="help">Queda en la ficha con tu nombre y la fecha de hoy, y cuenta como movimiento del vínculo.</p><div class="form-actions"><button class="btn-accent" id="notaOk">Guardar nota</button><button class="btn-outline" id="notaNo">Cancelar</button></div></div>` : ""}
       ${v.reuniones.length ? v.reuniones.slice().reverse().map(r => `<div class="fb"><b>${fechaTxt(r.fecha)}</b> · <span class="muted">${esc(r.fuente)}</span><br>${esc(r.resumen)}</div>`).join("") : `<p class="muted small">Aún no hay reuniones ni notas. Escribe una nota corta o pega la transcripción en el asistente y se agrega aquí.</p>`}`, Math.abs(notaAbierta || 0) === v.id, v.reuniones.length ? "última: " + fechaTxt(v.reuniones[v.reuniones.length - 1].fecha) : "")}
     ${fold("Feedback de la institución", v.cuestionarios.length, `${ed ? `<div class="fold-acts"><button class="link-btn" onclick="abrirAsistente(${v.id},'cuestionario')">+ Nuevo cuestionario</button></div>` : ""}
@@ -779,7 +780,7 @@ function vContraparte(id) {
 
 /* ============================ Dashboard ============================ */
 let dashVP = "", dashComp = "";
-const PALETA = ["#00778B", "#5BB5C0", "#D22630", "#E8960F", "#00485A", "#4FB3BF", "#8FD3C9", "#9AA7AB"];
+const PALETA = ["#00778B", "#5BB5C0", "#E8960F", "#7C3F99", "#00485A", "#4FB3BF", "#8FD3C9", "#9AA7AB"];
 function barras(rows, max, extra = true) {
   return rows.map(r => `<div class="brow ${extra ? "" : "short"}"><span class="nm">${esc(r.n)}</span><span class="track"><i style="width:${max ? r.v / max * 100 : 0}%"></i></span><span class="v">${r.v}</span>${extra ? `<span class="s">${r.s || ""}</span>` : ""}</div>`).join("");
 }
@@ -803,8 +804,8 @@ function vDashboard() {
   const jef = ME.rol === "jefatura", raiz = jef ? ME.area : dashVP;
   const base = S.vinculos.filter(v => (!raiz || descendientes(raiz).includes(v.area)) && (!dashComp || compsDe(v).includes(dashComp)));
   const est = S.estudiantes.filter(e => (!raiz || descendientes(raiz).includes(e.area)) && (!dashComp || e.compania === dashComp));
-  const porMeta = S.metas.map(m => { const l = base.filter(v => metasDe(v).includes(m.nombre)); return { n: m.nombre + (m.activa ? "" : " (desactivada)"), v: l.length, s: l.some(v => v.calif) ? "Prom. " + num1(promedio(l)) : "" }; }).filter(r => r.v).sort((a, b) => b.v - a.v);
-  const COLORES_COMP = ["#00778B", "#5BB5C0", "#F2A516", "#D22630", "#00485A", "#8FD3C9"];
+  const porMeta = S.metas.map(m => { const l = base.filter(v => metasDe(v).includes(m.nombre)); return { n: m.nombre + (m.activa ? "" : " (desactivada)"), v: l.length, s: l.some(v => v.calif) ? "Nota " + num1(promedio(l)) + " de 5" : "" }; }).filter(r => r.v).sort((a, b) => b.v - a.v);
+  const COLORES_COMP = ["#00778B", "#5BB5C0", "#F2A516", "#7C3F99", "#00485A", "#8FD3C9"];
   const porComp = S.companias.map((c, i) => ({ n: c.nombre, v: base.filter(v => compsDe(v).includes(c.id)).length, color: COLORES_COMP[i % COLORES_COMP.length] }));
   const notaProm = l => { const n = l.filter(e => e.nota != null); return n.length ? n.reduce((a, e) => a + e.nota, 0) / n.length : null; };
   const estTipo = [...new Set(est.map(e => e.tipo))].map(t => ({ n: t, v: est.filter(e => e.tipo === t).length }));
@@ -886,7 +887,7 @@ function vDashboard() {
     <div class="card"><p class="card-title">Por compañía</p>${torta(porComp, "Vínculos por compañía")}<p class="help">Un vínculo de varias compañías cuenta en cada una.</p></div>
     <div class="card"><p class="card-title">Por área</p>${barras(hojas, mx(hojas))}</div>
     <div class="card"><p class="card-title">Por año de inicio</p>${barras(porAnio, mx(porAnio), false)}<p class="help">Sirve para comparar un año con otro.</p></div>
-    <div class="card"><p class="card-title">Por meta a la que aporta</p>${porMeta.length ? barras(porMeta, mx(porMeta)) : `<p class="muted small">Ningún vínculo tiene metas asignadas.</p>`}</div>
+    <div class="card"><p class="card-title">Por meta a la que aporta</p><p class="help" style="margin:-6px 0 10px">La barra cuenta cuántos vínculos aportan a cada meta. La «nota» es la calificación promedio (de 1 a 5) que recibieron esos vínculos al terminar.</p>${porMeta.length ? barras(porMeta, mx(porMeta)) : `<p class="muted small">Ningún vínculo tiene metas asignadas.</p>`}</div>
     <div class="card"><p class="card-title">Por tipo de institución</p>${torta(porOrg, "Vínculos por tipo de institución")}</div>
     <div class="card"><p class="card-title">Instituciones por zona</p>${torta(porZona, "Instituciones por zona")}<p class="help"><a class="lnk" href="#/contrapartes">Ver instituciones por zona</a></p></div></div>`)}
   ${sec("Coordinación entre áreas", `${compartidas.length} instituciones compartidas`, `<div class="card"><p class="small muted" style="margin-top:0">Donde conviene coordinarse para no duplicar contactos.</p>${compartidas.length ? compartidas.slice(0, 8).map(r => `<a class="rank" href="#/contraparte/${r.id}"><span class="pos">${r.as.length}</span><span class="nm">${logoInst(contraparte(r.id), "xs")}${esc(contraparte(r.id).nombre)}<small>${r.as.map(a => esc(nombreArea(a))).join(", ")}</small></span></a>`).join("") : `<p class="muted small">Ninguna institución se comparte entre áreas.</p>`}</div>`, false)}
@@ -971,7 +972,7 @@ function renderChat() {
   $("#aiModo").textContent = AI.etiqueta();
   const tit = $("#drawerTit"); if (tit) tit.textContent = "Asistente SIVA";
   const msgs = asis.chat;
-  d.innerHTML = `<div class="chat">
+  d.innerHTML = `<div class="chat">${AI_QUE_ES}
     <div class="chat-log" id="chatLog" aria-live="polite">
       ${msgs.length ? msgs.map(m => `<div class="msg ${m.r === "u" ? "yo" : "ia"}">${m.r === "u" ? esc(m.t) : chatMd(m.t)}</div>`).join("") : `<div class="msg ia"><p>Hola, soy el asistente de SIVA. Pregúntame por tus vínculos, convocatorias e instituciones.</p></div>`}
       ${asis.pensando ? `<div class="msg ia pensando">Pensando…</div>` : ""}
@@ -1002,7 +1003,7 @@ function renderAsistente() {
   $("#aiModo").textContent = AI.etiqueta();
   if (!v) { d.innerHTML = `<p class="muted">No tienes vínculos que puedas editar.</p>`; return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let html = `<label class="f" for="asV">Vínculo</label><select class="input" id="asV">${editables.map(x => `<option value="${x.id}" ${x.id === v.id ? "selected" : ""}>${esc(x.nombre)}, ${esc(contraparte(x.contraparte).corto)}</option>`).join("")}</select>
+  let html = AI_QUE_ES + `<label class="f" for="asV">Vínculo</label><select class="input" id="asV">${editables.map(x => `<option value="${x.id}" ${x.id === v.id ? "selected" : ""}>${esc(x.nombre)}, ${esc(contraparte(x.contraparte).corto)}</option>`).join("")}</select>
 `;
   const tit = $("#drawerTit"); if (tit) tit.textContent = asis.tab === "reunion" ? "Actualizar con IA" : "Pedir feedback";
   if (asis.tab === "reunion") {
@@ -1191,6 +1192,7 @@ function render() {
 }
 
 function wireContactLinks() {
+  $$("[data-cerrar]").forEach(b => b.onclick = e => { e.stopPropagation(); e.preventDefault(); const vv = vinculo(+b.dataset.cerrar); if (vv) cerrarVinculoDlg(vv); });
   $$("[data-contact-v]").forEach(b => b.onclick = e => { e.stopPropagation(); e.preventDefault(); abrirFormContacto(+b.dataset.contactV, b.dataset.contactC || b.dataset.contactN ? { nombre: b.dataset.contactN || "", correo: b.dataset.contactC || "" } : null); });
 }
 function wireVista(ruta, p) {
@@ -1212,6 +1214,7 @@ function wireVista(ruta, p) {
     $$("[data-etapa-f]").forEach(b => b.onclick = () => { filtro.etapa = +b.dataset.etapaF; render(); });
     const qi = $("#quitaInc"); if (qi) qi.onclick = () => { filtro.inc = false; render(); };
     $("#fq").oninput = e => { filtro.q = e.target.value; pinta(); };
+    const fd = $("#filtrosDet"); if (fd) fd.ontoggle = () => { filtro.abierto = fd.open; };
     $("#ft").onchange = e => { filtro.tipo = e.target.value; pinta(); };
     $("#fo").onchange = e => { filtro.orden = e.target.value; pinta(); };
     $("#fs").onchange = e => { filtro.salud = e.target.value; pinta(); };
@@ -1227,10 +1230,15 @@ function wireVista(ruta, p) {
     if (!puedeEditar(v)) return;
     $$("[data-etapa]").forEach(b => b.onclick = () => {
       const n = +b.dataset.etapa, antes = v.etapa; if (n === antes) return;
+      if (n === 3) { cerrarVinculoDlg(v); return; }
+      const cierreAntes = v.cierre, hitosAntes = JSON.stringify(v.hitos); if (antes === 3) reabrirLimpiar(v);
       v.etapa = n; nuevaVersion(v, ME.nombre, `Etapa cambiada de ${CONFIG.etapas[antes]} a ${CONFIG.etapas[n]}.`); guardar(); render();
-      toast(`Etapa cambiada a ${CONFIG.etapas[n]}`, () => { v.etapa = antes; v.versiones.pop(); guardar(); render(); });
+      toast(`Etapa cambiada a ${CONFIG.etapas[n]}`, () => { v.etapa = antes; if (antes === 3) { if (cierreAntes) v.cierre = cierreAntes; v.hitos = JSON.parse(hitosAntes); } v.versiones.pop(); guardar(); render(); });
     });
     $$("[data-hito]").forEach(c => c.onchange = () => { v.hitos[+c.dataset.hito].ok = c.checked; guardar(); render(); });
+    wirePlanEditable(v);
+    $$("[data-pend]").forEach(b => b.onclick = () => { if (b.dataset.pend === "cal") abrirEvaluacion(v.id); else location.hash = "#/editar/" + v.id; });
+    const ng = $("#notaGuia"); if (ng) ng.onclick = () => { const nb = $("#notaAbrir") || $("#notaBtn"); if (nb) nb.click(); };
     const addH = () => { const t = $("#nuevoHito").value.trim(); if (!t) return; v.hitos.push({ t, ok: false }); nuevaVersion(v, ME.nombre, `Hito agregado: ${t}.`); guardar(); render(); };
     $("#addHito").onclick = addH; $("#nuevoHito").onkeydown = e => { if (e.key === "Enter") addH(); };
     $$("[data-rate]").forEach(b => b.onclick = () => {
